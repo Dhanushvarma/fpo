@@ -181,7 +181,7 @@ class FPO(PPO):
                 self.critic_optim.param_groups[0]['lr'] = new_lr
                 self.logger['lr'] = new_lr
 
-                np.random.shuffle(inds)
+                np.random.shuffle(inds)  # shuffle to break temporal correlation
                 for start in range(0, step, minibatch_size):
                     end = start + minibatch_size
                     idx = inds[start:end]
@@ -201,7 +201,7 @@ class FPO(PPO):
                     entropy = torch.tensor(0.0).to(self.device)  # Or pull from actor if defined
 
                     # Flatten B x N -> BN
-                    B, N, D = loss_eps.shape
+                    B, N, D = loss_eps.shape  # N is flow num_samples
                     flat_obs = mini_obs.unsqueeze(1).expand(B, N, -1).reshape(B * N, -1)       # [B*N, D_s]
                     flat_acts = mini_acts.unsqueeze(1).expand(B, N, -1).reshape(B * N, -1)     # [B*N, D_a]
                     flat_eps = loss_eps.reshape(B * N, D)                                      # [B*N, D_a]
@@ -252,17 +252,18 @@ class FPO(PPO):
                         "action_min": mini_acts.min().item(),
                         "action_max": mini_acts.max().item(),
                     }
-                    wandb.log(metrics)
+                    # wandb.log(metrics)
 
 
             avg_loss = sum(loss) / len(loss)
             self.logger['actor_losses'].append(avg_loss)
             if self.logger['i_so_far'] % 10 == 0:
-                wandb.log({'advantage_hist': wandb.Histogram(A_k.cpu().numpy())})
-            self._log_summary()
+                # wandb.log({'advantage_hist': wandb.Histogram(A_k.cpu().numpy())})
+                pass
+            # self._log_summary()
 
             if i_so_far % self.save_freq == 0:
                 torch.save(self.actor.state_dict(), './fpo_actor.pth')
                 torch.save(self.critic.state_dict(), './fpo_critic.pth')
-                wandb.save(f"{self.run_name}_actor_iter{i_so_far}.pth")
-                wandb.save(f"{self.run_name}_critic_iter{i_so_far}.pth")
+                # wandb.save(f"{self.run_name}_actor_iter{i_so_far}.pth")
+                # wandb.save(f"{self.run_name}_critic_iter{i_so_far}.pth")

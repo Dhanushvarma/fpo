@@ -157,12 +157,13 @@ def main(args):
 
                 hyperparameters["run_name"] = run_name
                 
-                wandb.init(
-                        project="fpo-diffusion-grid",
-                        name=run_name,
-                        config=hyperparameters,
-                        tags=[args.method, "gridworld", args.mode],
-                )
+                if False:
+                        wandb.init(
+                                project="fpo-diffusion-grid",
+                                name=run_name,
+                                config=hyperparameters,
+                                tags=[args.method, "gridworld", args.mode],
+                        )
                 
                 train(env=env, hyperparameters=hyperparameters, actor_model=args.actor_model, critic_model=args.critic_model, method=args.method)
         else:
